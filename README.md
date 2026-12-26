@@ -64,6 +64,17 @@ No computador e no tablet:
 
 <img src="telas/tablet-resumo-ia.jpg" width="480" alt="O resumo para a IA no tablet">
 
+### O arquivo completo
+
+Para quem quer mais dados, **Baixar tudo em .txt** gera um arquivo com cada dia, os itens mais vendidos, as contas abertas e o cardápio. Ele se explica sozinho, com títulos e datas, para servir de fonte no NotebookLM ou de anexo em outra IA.
+
+- **Também tem limite:** 100 mil letras. Se passar, os dias mais antigos saem da lista, mas continuam somados no resumo.
+- Segue a mesma escolha de nomes da tela: sem os nomes, a não ser que a pessoa mude.
+
+| Celular | Tablet | Computador |
+| --- | --- | --- |
+| <img src="telas/arquivo-ia.jpg" width="200" alt="Botão Baixar tudo em .txt no celular"> | <img src="telas/tablet-arquivo-ia.jpg" width="280" alt="O mesmo botão no tablet"> | <img src="telas/pc-arquivo-ia.jpg" width="420" alt="O mesmo botão no computador"> |
+
 ## Por que assim
 
 - **Aprender fazendo, sem aula na entrada.** O Nielsen Norman Group diz que tutoriais iniciais são esquecidos e não melhoram o desempenho, e recomenda [ajuda na hora do uso](https://www.nngroup.com/articles/onboarding-tutorials/). Cada explicação aparece uma vez, na tela em que serve, e pode ser vista de novo.
