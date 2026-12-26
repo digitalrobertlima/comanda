@@ -57,7 +57,7 @@ h3{font-size:20px;margin:22px 0 8px}.pb>h3:first-child{margin-top:0}
 .row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row .g{flex:1}.row small,.mut{color:var(--soft);font-size:14px;display:block}.row .p{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .box{background:#e7eefb;border-radius:14px;padding:12px 14px;margin-bottom:16px}.box .row:last-of-type{border:0}
-.box .acts{display:flex;gap:8px}.box .acts .alt{flex:none}.box .acts .go{min-height:46px;background:var(--blue)}
+.levei{margin-top:6px;background:var(--sun);border-color:var(--sun)}.box .acts{display:flex;gap:8px}.box .acts .alt{flex:none}.box .acts .go{min-height:46px;background:var(--blue)}
 .tot{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.tot .big{font-size:30px}
 input[type=text],input[type=search],input[type=tel],select{width:100%;min-height:46px;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;font-size:16px}
 .menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
@@ -180,7 +180,8 @@ function salao(){
     if(t.id=='B')return `<button class="mesa" id="counter" data-a="mesa" data-v="B" ${press(U.t=='B')}><span><span class="n">Balcão</span><span class="v">${on?on+(on>1?' pessoas, ':' pessoa, ')+v:v}</span></span><svg viewBox="0 0 150 100" aria-hidden="true"><g transform="translate(20 8)"><rect x="6" y="66" width="106" height="16" rx="4" fill="#0004"/><rect x="0" y="58" width="106" height="16" rx="4" fill="#9aa3ab"/><rect x="0" y="58" width="106" height="5" rx="2" fill="#e8edf0"/><rect x="14" y="16" width="78" height="22" rx="11" fill="#c5ccd2"/><rect x="18" y="19" width="70" height="6" rx="3" fill="#fff"/><rect x="22" y="36" width="10" height="24" fill="#aab3ba"/><rect x="74" y="36" width="10" height="24" fill="#aab3ba"/><rect x="34" y="-2" width="9" height="22" rx="4" fill="#ffc527"/><rect x="62" y="-2" width="9" height="22" rx="4" fill="#123f8c"/><path d="M36 38h6v7h-6zM64 38h6v7h-6z" fill="#7d868d"/><path d="M57 44h20l-3 16H60z" fill="#ffc527"/><path d="M56 42h22v6H56z" fill="#fff"/></g></svg>${tag(t)}</button>`;
     return `<button class="mesa" data-a="mesa" data-v="${t.id}" ${press(U.t==t.id)} aria-label="${esc(nm(t))}, ${v}">${mesaSvg(t)}<span><span class="n" ${t.name?'style="font-size:20px"':''}>${esc(t.name||t.id)}</span><span class="v">${v}</span></span>${tag(t)}</button>`}).join('');
   pane()}
-const itemRow=(t,i,x='')=>`<div class="row"><div class="g"><b>${i.q}× ${M[i.m].name}</b><small>${esc(names(t,i))}${i.st!='entregue'&&i.st!='confirmar'?' · '+LAB[i.st]:''}</small></div><span class="p">${R(i.q*i.price)}</span>${x}</div>`;
+const itemRow=(t,i,x='')=>`<div class="row"><div class="g"><b>${i.q}× ${M[i.m].name}</b><small>${esc(names(t,i))}${i.st!='entregue'&&i.st!='confirmar'?' · '+LAB[i.st]:''}</small>${NEXT[i.st]?`<button class="mini levei" data-a="levei" data-t="${t.id}" data-v="${i.id}">Já foi entregue</button>`:''}</div><span class="p">${R(i.q*i.price)}</span>${x}</div>`;
+const caixaPed=(t,p)=>`<div class="box"><h3 style="margin-top:0">Pedido feito pelo celular da mesa</h3>${p.map(i=>itemRow(t,i)).join('')}<div class="acts"><button class="go" data-a="conf" data-v="${t.id}">Confirmar e preparar</button><button class="alt" data-a="recusa" data-v="${t.id}">Recusar</button></div></div>`;
 function menuHtml(cart,a,cat){return `<div class="chips cats"><button data-a="${a}cat" data-v="" ${press(!cat)}>Tudo</button>${CATS.map(c=>`<button data-a="${a}cat" data-v="${c}" ${press(cat==c)}>${c}</button>`).join('')}</div><div class="menu">${MENU.filter(m=>!cat||m.cat==cat).map(m=>`<button data-a="${a}add" data-v="${m.id}" data-n="${m.name.toLowerCase()}">${m.name}<small>${R(m.price)}</small>${cart[m.id]?`<span class="q">${cart[m.id]}</span>`:''}</button>`).join('')}</div>`}
 const cartRows=(c,a)=>Object.entries(c).map(([m,q])=>`<div class="row"><div class="g"><b>${M[m].name}</b></div><div class="step"><button data-a="${a}less" data-v="${m}" aria-label="Tirar um">−</button><b>${q}</b><button data-a="${a}add" data-v="${m}" aria-label="Mais um">+</button></div></div>`).join('');
 const sumCart=c=>Object.entries(c).reduce((a,[m,q])=>a+M[m].price*q,0),cnt=c=>Object.values(c).reduce((a,b)=>a+b,0);
@@ -193,7 +194,7 @@ function pane(){
   let body='',foot='';
   if(U.tab=='comanda'){
     if(t.call)body+=`<div class="box"><h3 style="margin-top:0">${t.call=='conta'?'A mesa pediu a conta':'A mesa chamou o garçom'}</h3><div class="acts"><button class="go" data-a="${t.call=='conta'?'irconta':'atendi'}">${t.call=='conta'?'Fechar a conta':'Já atendi'}</button></div></div>`;
-    if(pend.length)body+=`<div class="box"><h3 style="margin-top:0">Pedido feito pelo celular da mesa</h3>${pend.map(i=>itemRow(t,i)).join('')}<div class="acts"><button class="go" data-a="conf">Confirmar e preparar</button><button class="alt" data-a="recusa">Recusar</button></div></div>`;
+    if(pend.length)body+=caixaPed(t,pend);
     body+=`<h3>Pessoas</h3><div class="chips">${t.people.map(p=>`<button data-a="pessoa" data-v="${p.id}"><span class="${p.paid?'paid':''}">${esc(p.name)}</span><small>${p.paid?'pagou':R(b.due[p.id])}</small></button>`).join('')}<button data-a="nova">+ Chegou alguém</button></div><h3>Pedidos</h3>`+
       (valid(t).length?valid(t).slice().reverse().map(i=>itemRow(t,i,canEdit(t,i)?`<button class="mini" data-a="item" data-v="${i.id}" aria-label="Mudar ${M[i.m].name}">Mudar</button>`:'')).join(''):'<p class="mut">Nada pedido ainda.</p>')+`<p style="margin-top:16px"><button class="mini" data-a="trocar">Trocar de mesa</button>${valid(t).length||pend.length?'':' <button class="mini" data-a="cancelar">Cancelar abertura</button>'}</p>`;
     foot=`<div class="tot"><span>${b.paid?'Falta receber':'Consumo'}</span><span class="big">${R(b.left)}</span></div>${b.total&&!b.left?'<button class="go" data-a="liberar">Liberar a mesa</button>':'<button class="go" data-a="tab" data-v="lancar">Lançar pedido</button>'}`;
@@ -222,7 +223,7 @@ function dono(){
     const top=`<div class="top"><div class="duo" style="margin-top:0;align-items:center"><h2 style="font-size:36px;margin:0">${esc(nm(t))}</h2><button class="alt" data-a="dver" data-v="">Voltar</button></div><div class="big">${R(b.left)}</div></div>`;
     e.innerHTML=`<div class="dn">${top}<div class="top">`+(U.dm=='por'?`<h2>Toque no que saiu</h2><div class="menu">${MENU.map(m=>`<button data-a="dmais" data-v="${m.id}">${m.name}<small>${R(m.price)}</small>${n[m.id]?`<span class="q">${n[m.id]}</span>`:''}</button>`).join('')}</div><div class="fim"><button class="go" data-a="dmodo" data-v="">Pronto</button></div>`
     :U.dm=='pagou'?`<h2>Como pagou?</h2><div class="duo tri">${['Dinheiro','Pix','Cartão'].map(x=>`<button class="go" data-a="dpagou" data-v="${x}">${x}</button>`).join('')}</div><p>Ao tocar, a conta fecha. Se errar, dá para desfazer.</p>`
-    :`<div class="duo"><button class="go novo" style="margin:0" data-a="dmodo" data-v="por">Pôr mais</button><button class="go" data-a="dmodo" data-v="pagou" ${b.left?'':'disabled'}>Pagou</button></div>${its.map(i=>itemRow(t,i)).join('')||'<p>Nada anotado ainda. Toque em “Pôr mais”.</p>'}${b.paid?`<div class="row"><b class="g">Já pago</b><span class="p">${R(b.paid)}</span></div>`:''}`)+'</div></div>';return}
+    :`<div class="duo"><button class="go novo" style="margin:0" data-a="dmodo" data-v="por">Pôr mais</button>${b.left?'<button class="go" data-a="dmodo" data-v="pagou">Pagou</button>':'<button class="go" data-a="dfecha">Fechar conta</button>'}</div>${t.items.some(i=>i.st=='confirmar')?caixaPed(t,t.items.filter(i=>i.st=='confirmar')):''}${its.map(i=>itemRow(t,i)).join('')||'<p>Nada anotado ainda. Toque em “Pôr mais”.</p>'}${b.paid?`<div class="row"><b class="g">Já pago</b><span class="p">${R(b.paid)}</span></div>`:''}`)+'</div></div>';return}
   const a=S.tables.filter(t=>t.people.length).map(t=>({t,b:bill(t)})).sort((x,y)=>y.b.left-x.b.left);
   e.innerHTML=`<div class="dn"><div class="top"><p>Falta receber agora</p><div class="big">${R(a.reduce((s,x)=>s+x.b.left,0))}</div><p>Já entrou hoje: <b>${R(S.got)}</b></p></div><div><button class="go novo" data-a="dnova">Nova conta</button><h2>${a.length} ${a.length==1?'conta aberta':'contas abertas'}</h2>${a.map(({t,b})=>`<button class="conta" data-a="dver" data-v="${t.id}"><span class="g">${esc(nm(t))}<small>${ago(t.at)}${t.name?'':` · ${t.people.length} ${t.people.length>1?'pessoas':'pessoa'}`}</small></span><span class="big">${R(b.left)}</span></button>`).join('')||'<p>Nenhuma conta aberta.</p>'}</div>
   <div class="log"><h2>O que foi mexido</h2>${(S.log||[]).slice(0,12).map(l=>`<div class="row"><span class="g">${esc(l.m)}</span><small>${new Date(l.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')||'<p>Pagamentos, cancelamentos e mesas liberadas aparecem aqui, com a hora.</p>'}</div></div>`}
@@ -258,22 +259,26 @@ const shut='<button type="button" class="alt" data-a="shut">Voltar</button>';
 const go=(id,tab='comanda')=>{U.t=id;U.tab=tab;U.who=null;U.draft={};U.sel=[];U.cat='';U.svc=true};
 const less=(c,m)=>{if(--c[m]<1)delete c[m]};
 const place=(t,cart,who,st)=>Object.entries(cart).forEach(([m,q])=>t.items.push({id:S.seq++,m,q,price:M[m].price,who:[...who],st,at:Date.now()}));
+const falta=(t,v)=>{const p=t.items.filter(i=>NEXT[i.st]);if(!p.length)return false;
+  dlg(`<h2>Isto já foi entregue?</h2><form>${p.map(i=>`<div class="row"><b class="g">${i.q}× ${M[i.m].name}</b><small>${LAB[i.st]}</small></div>`).join('')}<button type="button" class="go" data-a="fechou" data-t="${t.id}" data-v="${v}">${v?'Sim, receber e fechar':'Sim, liberar a mesa'}</button><button type="button" class="alt" data-a="shut">Ainda não</button></form>`);return true};
 const fim=t=>{if(t.name)S.tables=S.tables.filter(x=>x!=t);else Object.assign(t,blank(t.id))};
 const A={
  v:v=>{U.v=v;try{history.replaceState(null,'','#'+v)}catch{}},mesa:v=>go(key(v)),fechar:()=>{U.t=null},tab:v=>{U.tab=v;const t=T(U.t);if(v=='conta')U.sel=bill(t).un.filter(p=>U.sel.includes(p.id)).map(p=>p.id)},
  irconta:()=>act('Conta aberta para dividir',()=>{T(U.t).call=null;U.tab='conta'}),atendi:()=>act('Chamado atendido',()=>T(U.t).call=null),
- conf:()=>act('Pedido enviado para o preparo',()=>T(U.t).items.forEach(i=>{if(i.st=='confirmar'){i.st='fila';i.at=Date.now()}})),
- recusa:()=>act(nm(T(U.t))+': pedido do celular recusado',()=>{const t=T(U.t);t.items=t.items.filter(i=>i.st!='confirmar')},1),
+ conf:v=>act('Pedido enviado para o preparo',()=>T(v).items.forEach(i=>{if(i.st=='confirmar'){i.st='fila';i.at=Date.now()}})),
+ recusa:v=>act(nm(T(v))+': pedido do celular recusado',()=>{const t=T(v);t.items=t.items.filter(i=>i.st!='confirmar')},1),
  who:v=>{if(!v)U.who=null;else{const s=new Set(U.who||[]);s.has(+v)?s.delete(+v):s.add(+v);U.who=[...s]}},
  dcat:v=>U.cat=v,dadd:v=>U.draft[v]=(U.draft[v]||0)+1,dless:v=>less(U.draft,v),
  enviar:()=>{const t=T(U.t),un=t.people.filter(p=>!p.paid).map(p=>p.id),w=(U.who||[]).filter(x=>un.includes(x));act('Pedido enviado para o preparo',()=>{place(t,U.draft,w.length?w:un,'fila');U.draft={};U.who=null;U.tab='comanda'})},
  eq:v=>{T(U.t).eq=!!v;save()},sel:v=>{v=+v;U.sel=U.sel.includes(v)?U.sel.filter(x=>x!=v):[...U.sel,v]},todos:()=>U.sel=T(U.t).people.filter(p=>!p.paid).map(p=>p.id),svc:()=>U.svc=!U.svc,met:v=>U.pay=v,
  receber:()=>{const t=T(U.t),b=bill(t),ids=U.sel.filter(i=>b.due[i]!=null);
-  if(t.items.some(i=>i.st=='confirmar'&&(t.eq||i.who.some(w=>ids.includes(w)))))return toast('Há pedido do celular esperando. Confirme ou recuse na comanda antes de receber.');
+  if(t.items.some(i=>i.st=='confirmar'&&(t.eq||i.who.some(w=>ids.includes(w))))){U.tab='comanda';return toast('Antes de receber, responda ao pedido do celular.')}
   const base=ids.reduce((a,i)=>a+b.due[i],0),sv=U.svc?Math.round(base*.1):0;
   if(U.pay=='Dinheiro'){const r=parse($('#rec').value);if(r!=null&&r<base+sv)return toast('O dinheiro recebido não cobre o valor.')}
   act(`${nm(t)}: ${R(base+sv)} em ${U.pay}`,()=>{const each=cut(sv,ids.length),seq=S.seq++;ids.forEach((i,k)=>{t.people.find(p=>p.id==i).paid=true;t.pays.push({who:i,base:b.due[i],svc:each[k],how:U.pay,eq:t.eq,seq})});S.got+=base+sv;t.call=null;U.sel=[]},1)},
- liberar:()=>{const t=T(U.t);if(t.items.some(i=>i.st!='entregue'))return toast('Ainda há pedido não entregue nesta mesa.');act(nm(t)+' liberada',()=>{fim(t);go(null)},1)},
+ levei:(v,e)=>{const i=T(e.dataset.t).items.find(i=>i.id==v);act(M[i.m].name+': entregue',()=>i.st='entregue')},
+ fechou:(v,e)=>{$('#dlg').close();const t=T(e.dataset.t);act(nm(t)+': pedidos marcados como entregues',()=>t.items.forEach(i=>{if(NEXT[i.st])i.st='entregue'}),1);v?A.dpagou(v):A.liberar()},
+ liberar:()=>{const t=T(U.t);if(t.items.some(i=>i.st=='confirmar')){U.tab='comanda';return toast('Antes de liberar, responda ao pedido do celular.')}if(falta(t,''))return;act(nm(t)+' liberada',()=>{fim(t);go(null)},1)},
  cancelar:()=>act('Abertura cancelada',()=>{const t=T(U.t),n=t.name;fim(t);if(n)U.t=null}),
  dnova:()=>dlg(`<h2>De quem é a conta?</h2><form id="fconta"><input type="text" id="quem" aria-label="Nome da pessoa" placeholder="Nome" maxlength="24" autocomplete="off" style="min-height:60px;font-size:22px"><div class="two">${shut}<button class="go">Abrir</button></div></form>`),
  nova:()=>dlg(`<h2>Quem chegou?</h2><form id="fnova"><input type="text" id="novo" aria-label="Nome" placeholder="Nome" maxlength="24" autocomplete="off"><p class="mut">Só entra na divisão do que for pedido daqui para a frente.</p><div class="two">${shut}<button class="go">Adicionar</button></div></form>`),
@@ -286,7 +291,8 @@ const A={
  anda:(v,e)=>{const i=T(e.dataset.t).items.find(i=>i.id==v);act(`${M[i.m].name}: ${LAB[NEXT[i.st]].toLowerCase()}`,()=>i.st=NEXT[i.st])},
  dver:v=>{U.d=v?key(v):null;U.dm='';$('#dono').scrollTop=0},dmodo:v=>{U.dm=v;$('#dono').scrollTop=0},
  dmais:v=>{const t=T(U.d);act(`Mais 1 ${M[v].name}`,()=>{const w=t.people.filter(p=>!p.paid).map(p=>p.id),k=t.items.find(i=>i.solo&&i.m==v&&canEdit(t,i)&&String(i.who)==String(w));if(k)k.q++;else t.items.push({id:S.seq++,m:v,q:1,price:M[v].price,who:w,st:'entregue',at:Date.now(),solo:1})})},
- dpagou:v=>{const t=T(U.d);if(t.items.some(i=>i.st!='entregue'))return toast('Há pedido que ainda não foi entregue nesta conta. Veja na tela Preparo.');const b=bill(t);act(`${nm(t)}: ${R(b.left)} em ${v}`,()=>{S.got+=b.left;fim(t);if(U.t==t.id)U.t=null;U.d=null;U.dm=''},1)},
+ dpagou:v=>{const t=T(U.d);if(t.items.some(i=>i.st=='confirmar')){U.dm='';return toast('Antes de receber, responda ao pedido do celular.')}if(falta(t,v))return;const b=bill(t);act(`${nm(t)}: ${R(b.left)} em ${v}`,()=>{S.got+=b.left;fim(t);if(U.t==t.id)U.t=null;U.d=null;U.dm=''},1)},
+ dfecha:()=>{U.t=U.d;A.liberar();if(!T(U.d)?.people.length)U.d=null},
  ctab:v=>U.ctab=v,cw:v=>U.cw=v,ccat:v=>U.ccat=v,cadd:v=>U.cart[v]=(U.cart[v]||0)+1,cless:v=>less(U.cart,v),
  cenviar:()=>{const t=T(U.ct),un=t.people.filter(p=>!p.paid).map(p=>p.id);act('Pedido feito. Falta o garçom confirmar no salão.',()=>{place(t,U.cart,U.cw=='mesa'?un:[U.cp],'confirmar');U.cart={};U.ctab='parte'})},
  call:v=>act(v=='conta'?'Conta pedida':'Garçom chamado',()=>T(U.ct).call=v),
