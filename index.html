@@ -269,8 +269,9 @@ const plano=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerC
 const lista=()=>S.menu.filter(m=>!m.off);
 /* Resumo para colar em qualquer IA. O tamanho tem teto: se passar, cada lista perde uma linha até caber. */
 const TETO=1500;
+const semNome=nomes=>{const ap={};return t=>{const n=nm(t);if(nomes||/^mesa\s*\d+$/i.test(n))return n;ap[t.id]??=Object.keys(ap).length+1;return `Cliente ${ap[t.id]}${t.mesa?`, mesa ${t.mesa}`:''}`}};
 function resumoIA(nomes){
-  const ap={},quem=t=>{const n=nm(t);if(nomes||/^mesa\s*\d+$/i.test(n))return n;ap[t.id]??=Object.keys(ap).length+1;return `Cliente ${ap[t.id]}${t.mesa?`, mesa ${t.mesa}`:''}`};
+  const quem=semNome(nomes);
   const contas=S.tables.map(t=>({t,b:bill(t)})).filter(z=>z.b.left).sort((a,b)=>b.b.left-a.b.left).map(z=>({v:z.b.left,l:`${quem(z.t)}: ${R(z.b.left)}, aberta há ${ago(z.t.at)}`}));
   const saiu=Object.entries(S.saiu).filter(([k])=>M[k]).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({v,l:`${M[k].name}: ${v} (${R(M[k].price)} cada)`}));
   const dias=Object.entries(S.days).map(([k,v])=>({v:v.got??v,l:k.split('-').reverse().map(z=>z.padStart(2,'0')).join('/')})).filter(z=>z.v).reverse().map(z=>({v:z.v,l:`${z.l}: ${R(z.v)}`}));
@@ -283,6 +284,54 @@ HOJE (o dia do bar vira às 6h)
 ${parte(contas,k,`CONTAS ABERTAS (${contas.length})`,l=>`Outras ${l.length}: ${R(soma(l))}`)}${parte(saiu,k,'O QUE MAIS SAIU HOJE, em contas já pagas (preços de agora)',l=>`Outros itens: ${soma(l)}`)}${parte(dias,k,'DIAS ANTERIORES',l=>`Outros ${l.length} dias: ${R(soma(l))}`)}
 O aplicativo não sabe quanto eu gastei nem o que sobrou no estoque. Não calcule lucro sem me perguntar isso.`.replace(/\u00a0/g,' ');
   for(let k=7;;k--){const x=monta(k);if(x.length<=TETO||!k)return x}}
+/* Arquivo com tudo, para usar como fonte (NotebookLM, por exemplo). Precisa se explicar sozinho e também tem teto: os dias mais antigos saem primeiro. */
+const TETOTXT=100000;
+function arquivoIA(nomes){
+  const quem=semNome(nomes),data=k=>{const[a,m,d]=k.split('-').map(Number);return new Date(a,m-1,d).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'})};
+  const D=[[S.day,{got:S.got,por:S.por,saiu:S.saiu}],...Object.entries(S.days).map(([k,v])=>[k,typeof v=='number'?{got:v}:v])].filter(([,v])=>v.got).map(d=>[...d,d[0].split('-').reduce((a,z)=>a*100+ +z,0)]).sort((a,b)=>b[2]-a[2]);
+  const ord=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]),soma=L=>L.reduce((a,x)=>a+x,0),junta=c=>{const o={};D.forEach(([,v])=>Object.entries(v[c]||{}).forEach(([k,n])=>o[k]=(o[k]||0)+n));return ord(o)};
+  const lim=(L,n,o)=>L.slice(0,n).join('\n')+(L.length>n?`\n- E mais ${L.length-n} ${o}`:''),por=o=>ord(o||{}).map(([k,v])=>`${k} ${R(v)}`).join(', '),it=o=>ord(o||{}).filter(([k])=>M[k]).map(([k,v])=>`${M[k].name} ${v}`);
+  const total=soma(D.map(d=>d[1].got)),melhor=[...D].sort((a,b)=>b[1].got-a[1].got)[0],ab=S.tables.map(t=>({t,b:bill(t)})).filter(z=>z.b.left).sort((a,b)=>b.b.left-a.b.left);
+  const conta=({t,b})=>{const q={};t.items.forEach(i=>q[i.m]=(q[i.m]||0)+i.q);const L=it(q);return `- ${quem(t)}: deve ${R(b.left)}${b.paid?`, já pagou ${R(b.paid)}`:''}, ${t.people.length} ${t.people.length>1?'pessoas':'pessoa'}, aberta há ${ago(t.at)}. Pediu: ${L.slice(0,12).join(', ')}${L.length>12?` e mais ${L.length-12} itens`:''}.`};
+  const topo=`# Movimento do meu bar
+
+Arquivo feito pelo aplicativo Puxa Mesa em ${new Date().toLocaleString('pt-BR',{dateStyle:'full',timeStyle:'short'})}.
+
+## Como ler este arquivo
+
+- São anotações de um bar pequeno. Os valores estão em reais (R$).
+- O dia do bar vai das 6h de uma manhã até as 6h da seguinte. Uma venda às 2h da madrugada conta no dia anterior.
+- "Entrou" é o dinheiro já recebido. "Falta receber" é de contas ainda abertas.
+- As quantidades vendidas só contam depois que a conta inteira é paga.
+- Os preços do cardápio são os de agora. Nos dias anteriores, podem ter sido outros.
+- O aplicativo não sabe quanto o bar gastou, o que sobrou no estoque nem o lucro.${ab.length&&!nomes?'\n- Os nomes dos clientes foram trocados por "Cliente 1", "Cliente 2" e assim por diante.':''}
+
+## Resumo de todos os dias
+
+${D.length?`- Dias com movimento: ${D.length}, de ${data(D.at(-1)[0])} a ${data(D[0][0])}
+- Entrou no total: ${R(total)}
+- Média por dia com movimento: ${R(Math.round(total/D.length))}
+- Dia que mais entrou: ${data(melhor[0])}, com ${R(melhor[1].got)}
+- Por forma de pagamento: ${ord(Object.fromEntries(junta('por'))).map(([k,v])=>`${k} ${R(v)}`).join(', ')||'não anotada'}`:'Nenhum pagamento anotado ainda.'}
+
+## Itens mais vendidos em todos os dias
+
+${lim(junta('saiu').filter(([k])=>M[k]).map(([k,v])=>`- ${M[k].name}: ${v}`),200,'itens')||'Nada ainda.'}
+
+## Contas abertas agora
+
+- Falta receber: ${R(soma(ab.map(z=>z.b.left)))}, em ${ab.length} ${ab.length==1?'conta':'contas'}
+${lim(ab.map(conta),60,'contas')}
+
+## Cardápio, com os preços de agora
+
+${lim(lista().map(p=>`- ${p.name}: ${R(p.price)}`),200,'itens')||'Vazio.'}
+
+## Dia por dia, do mais novo para o mais antigo
+`.replace(/\u00a0/g,' ');
+  let x=topo,n=0;for(const[k,v]of D){const L=it(v.saiu),d=`\n### ${data(k)}${k==S.day?' (hoje, ainda em andamento)':''}\n- Entrou: ${R(v.got)}\n${v.por&&por(v.por)?`- Pagamento: ${por(v.por)}\n`:''}${L.length?`- Saiu: ${L.slice(0,40).join(', ')}${L.length>40?` e mais ${L.length-40} itens`:''}\n`:''}`.replace(/\u00a0/g,' ');
+    if(x.length+d.length>TETOTXT-200)break;x+=d;n++}
+  return x+(n<D.length?`\nOs ${D.length-n} dias mais antigos não couberam aqui. Juntos, eles somam ${R(soma(D.slice(n).map(d=>d[1].got)))}, já contados no resumo de cima.\n`.replace(/\u00a0/g,' '):'')}
 let era='';
 function telaMeu(){
   if(S.day!=dia()){if(S.got)S.days[S.day]={got:S.got,por:S.por,saiu:S.saiu};S.got=0;S.por={};S.saiu={};S.day=dia();save()}
@@ -323,8 +372,8 @@ function telaMeu(){
   if(m=='mais')x=`<div class="lista">${aviso}${err}${h('Mais opções')}<button class="alt" data-a="ir" data-v="quantas">${S.mesas?'Mudar o número de mesas':'Ver as contas nas mesas'}</button><button class="alt" data-a="ir" data-v="menu">Mudar o cardápio</button><button class="alt" data-a="ir" data-v="mexido">Ver o que foi mexido</button><button class="alt" data-a="rever">Mostrar as explicações de novo</button>${web?`<button class="alt" data-a="guarda">Guardar uma cópia</button><button class="alt" data-a="traz">Abrir uma cópia guardada</button><input type="file" id="copia" accept=".json,application/json" hidden>`:''}<button class="alt" data-a="exemplo">Ver um exemplo de bar cheio</button><button class="alt" data-a="zerar">Apagar tudo e começar do zero</button><p class="mut">As contas ficam só neste aparelho. Se você limpar os dados do navegador, elas somem${web?', a não ser que tenha guardado uma cópia':''}.</p>${volta('home')}</div>`;
   if(m=='menu')x=`<div class="lista">${aviso}${h('Cardápio')}${lista().length?`<p>Toque em um item para mudar.</p><div class="prod">${lista().map(p=>`<button data-a="mprod" data-v="${p.id}">${esc(p.name)}<small>${R(p.price)}</small></button>`).join('')}</div>`:'<p>Ainda vazio. Ele se monta sozinho quando você anota os pedidos.</p>'}${volta('mais')}</div>`;
   if(m=='mexido')x=`<div class="lista">${h('O que foi mexido')}<div>${S.log.map(l=>`<div class="row"><span class="g">${esc(l.m)}</span><small>${new Date(l.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')||'<p>Nada ainda. Pagamentos e correções aparecem aqui, com a hora.</p>'}</div>${volta('mais')}</div>`;
-  if(m=='ia'){if(era!=m)U.nomes=false;const txt=resumoIA(U.nomes),tem=resumoIA(true)!=resumoIA(false);
-    x=`<div class="lista">${h('Resumo para a sua IA')}<p>Cole no ChatGPT, no Gemini, no Claude ou em outra e pergunte o que quiser sobre o seu bar.</p>${tem?`<div class="seg"><button data-a="ianomes" data-v="" ${press(!U.nomes)}>Sem os nomes</button><button data-a="ianomes" data-v="1" ${press(U.nomes)}>Com os nomes</button></div>`:''}${aviso}<button class="go" data-a="iacopia">Copiar o resumo</button>${navigator.share?'<button class="alt" data-a="iamanda">Mandar para um aplicativo</button>':''}<div><p style="margin-bottom:8px"><b>É só isto que vai:</b></p><pre id="ia" tabindex="0" aria-label="Texto do resumo">${esc(txt)}</pre><p class="mut">${txt.length.toLocaleString('pt-BR')} letras. Nunca passa de ${TETO.toLocaleString('pt-BR')}, mesmo com o bar cheio.</p></div><p class="mut">Nada sai deste aparelho sozinho. Quando você cola, a empresa da IA recebe o texto.</p>${volta('resumo','Voltar ao resumo do dia')}</div>`}
+  if(m=='ia'){if(era!=m)U.nomes=false;const baixou=U.baixou;U.baixou=0;const txt=resumoIA(U.nomes),tem=resumoIA(true)!=resumoIA(false);
+    x=`<div class="lista">${h('Resumo para a sua IA')}<p>Cole no ChatGPT, no Gemini, no Claude ou em outra e pergunte o que quiser sobre o seu bar.</p>${tem?`<div class="seg"><button data-a="ianomes" data-v="" ${press(!U.nomes)}>Sem os nomes</button><button data-a="ianomes" data-v="1" ${press(U.nomes)}>Com os nomes</button></div>`:''}${aviso}<button class="go" data-a="iacopia">Copiar o resumo</button>${navigator.share?'<button class="alt" data-a="iamanda">Mandar para um aplicativo</button>':''}<div><p style="margin-bottom:8px"><b>É só isto que vai:</b></p><pre id="ia" tabindex="0" aria-label="Texto do resumo">${esc(txt)}</pre><p class="mut">${txt.length.toLocaleString('pt-BR')} letras. Nunca passa de ${TETO.toLocaleString('pt-BR')}, mesmo com o bar cheio.</p></div><p class="mut">Nada sai deste aparelho sozinho. Quando você cola, a empresa da IA recebe o texto.</p>${web?`<h2 style="font-size:28px">Quer levar tudo?</h2><p>Baixe um arquivo com todos os dias, o cardápio e as contas abertas. Serve de fonte no NotebookLM ou de anexo em outra IA.${tem?U.nomes?' <b>Vai com os nomes dos clientes.</b>':' Vai sem os nomes dos clientes.':''}</p><button class="alt" data-a="iabaixa">Baixar tudo em .txt</button>${baixou?'<p role="status"><b>Arquivo baixado.</b> Ele está na pasta de downloads deste aparelho. No NotebookLM, adicione como fonte.</p>':''}`:''}${volta('resumo','Voltar ao resumo do dia')}</div>`}
   const novo=era!=m,f=document.activeElement?.dataset,fk=f?.a?`#meu [data-a="${f.a}"][data-v="${f.v??''}"]`:'';e.innerHTML=x;
   if(novo){e.scrollTop=0;((['nome','preco','pessoa'].includes(m)&&e.querySelector('input'))||e.querySelector('h2')).focus({preventScroll:true})}else if(fk)e.querySelector(fk)?.focus({preventScroll:true});
   era=m}
@@ -420,6 +469,7 @@ mabre:v=>{U.d=v;U.m='conta'},
   act(`${so?`${ps[0].name}, ${nm(t)},`:nm(t)} pagou ${R(c)} em ${v}`,()=>{const seq=S.seq++;ps.forEach(p=>{p.paid=true;t.pays.push({who:p.id,base:b.due[p.id],svc:0,how:v,eq:t.eq,seq})});S.got+=c;S.por[v]=(S.por[v]||0)+c;U.quem=null;U.deu=0;
    if(so){U.m='conta';return}t.items.forEach(i=>S.saiu[i.m]=(S.saiu[i.m]||0)+i.q);S.n++;fim(t);U.d=null;U.m=S.n==1?'feito':'home'},1)},
  guarda:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({puxamesa:1,S})],{type:'application/json'}));a.download=`puxa-mesa-${dia()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Cópia guardada na pasta de downloads deste aparelho')},
+ iabaixa:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([arquivoIA(U.nomes)],{type:'text/plain;charset=utf-8'}));a.download=`puxa-mesa-para-ia-${dia().split('-').map(z=>z.padStart(2,'0')).join('-')}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);U.baixou=1},
  ianomes:v=>{U.nomes=!!v},
  iacopia:async()=>{const x=$('#ia').textContent;let ok=true;try{await navigator.clipboard.writeText(x)}catch{ok=false}
   if(U.m!='ia')return;toast(ok?'Copiado. Agora abra a sua IA e cole.':'Não deu para copiar sozinho. O texto já está marcado: segure nele e toque em Copiar.');render();if(!ok)getSelection().selectAllChildren($('#ia'))},
