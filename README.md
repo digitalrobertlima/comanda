@@ -2,7 +2,7 @@
 
 Sistema de comanda para bar pequeno, de código aberto. O nome na tela, **Puxa Mesa**, é provisório.
 
-![A primeira tela no computador: uma mesa vazia e o convite para abrir a primeira conta](telas/pc-comeco.jpg)
+![O bar visto de cima no computador: o balcão com duas contas e oito mesas, três delas ocupadas](telas/pc-mesas.jpg)
 
 Teste em [digitalrobertlima.github.io/comanda](https://digitalrobertlima.github.io/comanda/). As imagens usam nomes e preços inventados.
 
@@ -20,7 +20,33 @@ O bar abre vazio. Cada tela pede uma coisa só, e a mesa do desenho vai mudando:
 
 O cardápio se monta sozinho: o que foi anotado uma vez vira botão, e o preço não é pedido de novo. Nome e preço podem ser mudados em **Mais opções**.
 
-### Por que assim
+![A primeira tela no computador: uma mesa vazia e o convite para abrir a primeira conta](telas/pc-comeco.jpg)
+
+## Cresce até as mesinhas
+
+Na terceira conta, o Puxa Mesa oferece a visão de cima. Ele pergunta só quantas mesas o bar tem. Depois, basta tocar em uma mesa branca quando alguém sentar. Quem fica em pé aparece no balcão, e dá para voltar à lista quando quiser.
+
+| O convite | Uma pergunta | O bar de cima |
+| --- | --- | --- |
+| ![Aviso de que o bar está enchendo, com o botão Ver as mesas](telas/convite-mesas.jpg) | ![Pergunta quantas mesas o bar tem](telas/quantas-mesas.jpg) | ![Balcão e mesas no celular](telas/mesas.jpg) |
+
+No tablet:
+
+<img src="telas/tablet-mesas.jpg" width="480" alt="Balcão e oito mesas no tablet">
+
+## Dividir, dar o troco e fechar o dia
+
+- **Dividir:** quando chega mais alguém na conta, dá para marcar quem paga cada pedido. Depois, cada um paga o seu, tudo junto ou em partes iguais.
+- **Troco:** para dinheiro, basta dizer quanto a pessoa deu.
+- **Resumo do dia:** quanto entrou, em que forma de pagamento, e o que mais saiu. Ninguém precisa cadastrar estoque: a contagem vem do que foi anotado.
+
+| Quem vai pagar | Troco | Resumo do dia |
+| --- | --- | --- |
+| ![Tudo junto ou cada pessoa com o seu valor](telas/quem-paga.jpg) | ![Troco de R$ 27,91 para uma nota de R$ 50](telas/troco.jpg) | ![Total do dia, formas de pagamento e itens mais vendidos](telas/resumo.jpg) |
+
+![Conta de três pessoas no computador](telas/pc-conta.jpg)
+
+## Por que assim
 
 - **Aprender fazendo, sem aula na entrada.** O Nielsen Norman Group diz que tutoriais iniciais são esquecidos e não melhoram o desempenho, e recomenda [ajuda na hora do uso](https://www.nngroup.com/articles/onboarding-tutorials/). Cada explicação aparece uma vez, na tela em que serve, e pode ser vista de novo.
 - **Uma coisa por tela.** O governo britânico adotou [uma coisa por página](https://designnotes.blog.gov.uk/2015/07/03/one-thing-per-page/) por ser mais fácil para quem tem pouca confiança e melhor no celular.
@@ -28,9 +54,9 @@ O cardápio se monta sozinho: o que foi anotado uma vez vira botão, e o preço 
 
 São recomendações de especialistas. Ainda falta ver uma pessoa de verdade usando.
 
-## O exemplo com mesas
+## O exemplo de bar cheio
 
-Em "Ver um exemplo cheio" há um bar inventado, já funcionando, com ideias para bares maiores.
+Em "Ver um exemplo cheio" há um bar inventado, já funcionando, com ideias para bares maiores, que têm garçom e cozinha.
 
 ### Salão
 
@@ -64,8 +90,9 @@ Mostra como seria pedir pelo celular. O pedido só vale depois que o garçom con
 
 É um protótipo e ainda não foi usado em um bar de verdade.
 
-- Funciona em um aparelho só. As contas ficam guardadas de um dia para o outro no navegador, sem cópia de segurança: se os dados do navegador forem limpos, elas somem.
-- Mesas, preparo e divisão da conta só existem no exemplo.
+- Funciona em um aparelho só. As contas ficam no navegador e somem se os dados dele forem limpos. Em **Mais opções** dá para guardar uma cópia em arquivo e abrir depois. A cópia não é trancada: quem tiver o arquivo lê os nomes e os valores.
+- Garçom, preparo e pedido pelo celular do cliente só existem no exemplo.
+- Conta o que saiu, mas não controla o que sobrou no estoque.
 - Não cobra: só registra que alguém pagou.
 - Não emite nota fiscal.
 
@@ -73,7 +100,7 @@ Mostra como seria pedir pelo celular. O pedido só vale depois que o garçom con
 
 ## Como abrir
 
-Baixe e abra o `index.html`. Não precisa instalar nada.
+Abra [o site](https://digitalrobertlima.github.io/comanda/). Depois da primeira visita, ele abre também sem internet, e dá para colocar na tela inicial do celular. Ou baixe e abra o `index.html`: não precisa instalar nada.
 
 ## Regra para quem colaborar
 
