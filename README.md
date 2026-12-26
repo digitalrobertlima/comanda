@@ -46,6 +46,24 @@ No tablet:
 
 ![Conta de três pessoas no computador](telas/pc-conta.jpg)
 
+## Levar o resumo para uma IA
+
+No fim do Resumo do dia, **Perguntar a uma IA** monta um texto curto para colar no ChatGPT, no Gemini, no Claude ou em outra. Serve para qualquer IA, mesmo sem conector.
+
+| O botão | O resumo | Copiado | O texto inteiro |
+| --- | --- | --- | --- |
+| ![Botão Perguntar a uma IA no fim do Resumo do dia](telas/resumo-fim.jpg) | ![Escolha entre sem os nomes e com os nomes, e o botão Copiar o resumo](telas/resumo-ia.jpg) | ![Aviso de que o texto foi copiado](telas/resumo-ia-copiado.jpg) | ![O texto com o que entrou, as contas abertas e o que mais saiu](telas/resumo-ia-texto.jpg) |
+
+- **Tem limite:** 1.500 letras, por mais que o bar cresça. Vão os totais e o que mais importa; o resto entra somado, como "Outras 12 contas: R$ 340,00".
+- **Os nomes ficam de fora**, a não ser que a pessoa escolha "Com os nomes". No lugar vai "Cliente 1".
+- **Nada sai sozinho.** A tela mostra exatamente o que vai, e só vai quando a pessoa cola. A partir daí, a empresa da IA recebe o texto.
+
+No computador e no tablet:
+
+![O resumo para a IA no computador](telas/pc-resumo-ia.jpg)
+
+<img src="telas/tablet-resumo-ia.jpg" width="480" alt="O resumo para a IA no tablet">
+
 ## Por que assim
 
 - **Aprender fazendo, sem aula na entrada.** O Nielsen Norman Group diz que tutoriais iniciais são esquecidos e não melhoram o desempenho, e recomenda [ajuda na hora do uso](https://www.nngroup.com/articles/onboarding-tutorials/). Cada explicação aparece uma vez, na tela em que serve, e pode ser vista de novo.
